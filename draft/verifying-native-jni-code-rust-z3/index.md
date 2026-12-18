@@ -29,3 +29,14 @@ flowchart LR
     D --> E{Z3 SMT Formal Verifier}
     E -- Counterexample --> C
     E -- Proven Equivalent --> F[FFM / JNI Binding + SBOM]
+## Example: Replacing a Legacy C Parsing Routine
+
+Consider a typical native C routine invoked from Java via JNI or the Project Panama Foreign Function & Memory (FFM) API to parse a fixed-header packet buffer:
+
+```c
+// Legacy C routine (vulnerable to integer overflow or out-of-bounds read)
+int parse_header_len(const uint8_t *buf, size_t len, uint32_t offset) {
+    if (offset + 4 > len) return -1; // Potential 32-bit overflow
+    return (buf[offset] << 24) | (buf[offset + 1] << 16) |
+           (buf[offset + 2] << 8) | buf[offset + 3];
+}
